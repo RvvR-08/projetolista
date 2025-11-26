@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo Simples</title>
+</head>
+<body>
+    <h1>Lista de Tarefas</h1>
+
+    <input id="novaTarefa" placeholder="Digite a tarefa..." />
+    <button id="btnAdicionar">Adicionar</button>
+
+    <ul id="lista"></ul>
+
+    <script>
+        async function carregarTarefas() {
+            const resp = await fetch("/api/tarefas");
+            const dados = await resp.json();
+
+            const ul = document.getElementById("lista");
+            ul.innerHTML = "";
+
+            dados.forEach(t => {
+    const li = document.createElement("li");
+    li.innerText = t.texto;
+
+    const btn = document.createElement("button");
+    btn.innerText = "Excluir";
+    btn.style.marginLeft = "10px";
+    btn.onclick = async () => {
+        await fetch(`/api/tarefas/${t.id}`, { method: "DELETE" });
+        carregarTarefas();
+    };
+
+    li.appendChild(btn);
+    ul.appendChild(li);
+});
+
+        }
+
+        document.getElementById("btnAdicionar").onclick = async () => {
+            const texto = document.getElementById("novaTarefa").value;
+
+            await fetch("/api/tarefas", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ texto })
+            });
+
+            carregarTarefas();
+        };
+
+        carregarTarefas();
+    </script>
+</body>
+</html>
